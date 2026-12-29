@@ -1,0 +1,126 @@
+// Placeholder data until real interviews exist. Replace with API calls later.
+
+export const FOCUS_LABELS = {
+  mixed: 'Mixed',
+  projects: 'Projects',
+  system_design: 'System design',
+  dsa: 'DSA',
+  backend: 'Backend',
+  cloud: 'Cloud',
+}
+
+// Oldest first. Scores are out of 10.
+export const mockInterviews = [
+  {
+    id: 1,
+    date: '2026-11-18',
+    focus: 'mixed',
+    duration_min: 24,
+    overall_score: 4,
+    summary: 'A reasonable first attempt. Answers had the right ideas but often stopped before the details.',
+    strengths: ['Clear explanation of REST basics'],
+    improvements: ['Structure answers before speaking', 'Explain trade-offs, not just choices'],
+    questions: [
+      { question: 'How would you design a paginated REST endpoint?', score: 5, feedback: 'Covered limit and offset, but not cursor pagination.' },
+      { question: 'How would you find a duplicate in an array?', score: 3, feedback: 'Only reached the brute-force solution.' },
+    ],
+  },
+  {
+    id: 2,
+    date: '2026-11-23',
+    focus: 'dsa',
+    duration_min: 31,
+    overall_score: 4,
+    summary: 'Solved the easier problem but struggled to analyse complexity out loud.',
+    strengths: ['Good use of a hash map for lookups'],
+    improvements: ['State time and space complexity every time', 'Check edge cases before finishing'],
+    questions: [
+      { question: 'Return the indices of two numbers that add up to a target.', score: 6, feedback: 'Correct single-pass approach.' },
+      { question: 'Find the longest substring without repeating characters.', score: 2, feedback: 'Did not identify the sliding window pattern.' },
+    ],
+  },
+  {
+    id: 3,
+    date: '2026-11-29',
+    focus: 'backend',
+    duration_min: 27,
+    overall_score: 6,
+    summary: 'Solid on API design and authentication. Caching answers needed more depth.',
+    strengths: ['Strong grasp of JWT authentication', 'Practical API error handling'],
+    improvements: ['Explain cache invalidation strategies'],
+    questions: [
+      { question: 'How do refresh tokens work with short-lived access tokens?', score: 7, feedback: 'Accurate, and covered rotation.' },
+      { question: 'When would you add Redis in front of a database?', score: 5, feedback: 'Good use case, but no plan for stale data.' },
+    ],
+  },
+  {
+    id: 4,
+    date: '2026-12-04',
+    focus: 'system_design',
+    duration_min: 38,
+    overall_score: 5,
+    summary: 'The high-level design worked, but failure handling and scale estimates were missing.',
+    strengths: ['Sensible service boundaries'],
+    improvements: ['Start with requirements and scale estimates', 'Discuss failure modes and retries'],
+    questions: [
+      { question: 'Design a notification service.', score: 5, feedback: 'Used a queue, but did not handle duplicate delivery.' },
+      { question: 'How would you scale it to ten times the traffic?', score: 5, feedback: 'Mentioned more workers, but not partitioning.' },
+    ],
+  },
+  {
+    id: 5,
+    date: '2026-12-10',
+    focus: 'projects',
+    duration_min: 29,
+    overall_score: 7,
+    summary: 'Confident project walkthrough with clear ownership of technical decisions.',
+    strengths: ['Specific examples from real work', 'Explained design decisions well'],
+    improvements: ['Quantify the impact of your work'],
+    questions: [
+      { question: 'What was the hardest bug you fixed in this project?', score: 8, feedback: 'Clear problem, investigation and outcome.' },
+      { question: 'What would you do differently now?', score: 6, feedback: 'Honest answer that needed a concrete alternative.' },
+    ],
+  },
+  {
+    id: 6,
+    date: '2026-12-15',
+    focus: 'cloud',
+    duration_min: 26,
+    overall_score: 5,
+    summary: 'Comfortable with containers, less so with networking and monitoring.',
+    strengths: ['Good understanding of Docker images'],
+    improvements: ['Learn load balancer and VPC basics', 'Describe what you would monitor and why'],
+    questions: [
+      { question: 'How would you deploy your API with no downtime?', score: 6, feedback: 'Described rolling deploys, but not health checks.' },
+      { question: 'How would you keep a database off the public internet?', score: 4, feedback: 'Did not mention private subnets.' },
+    ],
+  },
+  {
+    id: 7,
+    date: '2026-12-21',
+    focus: 'dsa',
+    duration_min: 33,
+    overall_score: 6,
+    summary: 'Clear improvement in recognising patterns and talking through the approach.',
+    strengths: ['Recognised the sliding window pattern', 'Explained the approach before coding'],
+    improvements: ['Practise tree and graph traversal'],
+    questions: [
+      { question: 'Find the maximum sum of a subarray of size k.', score: 8, feedback: 'Optimal solution with correct complexity.' },
+      { question: 'Return the level order traversal of a binary tree.', score: 4, feedback: 'Needed a nudge to use a queue.' },
+    ],
+  },
+  {
+    id: 8,
+    date: '2026-12-27',
+    focus: 'backend',
+    duration_min: 30,
+    overall_score: 8,
+    summary: 'The strongest session so far. Answers were structured and covered trade-offs.',
+    strengths: ['Well-reasoned indexing choices', 'Covered trade-offs without prompting'],
+    improvements: ['Go deeper on background job retries'],
+    questions: [
+      { question: 'How would you speed up a slow MongoDB query?', score: 9, feedback: 'Used explain output and a compound index.' },
+      { question: 'How do you make a background job safe to retry?', score: 7, feedback: 'Covered idempotency, but not dead-letter queues.' },
+    ],
+  },
+]

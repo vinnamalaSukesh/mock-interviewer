@@ -1,0 +1,189 @@
+import { useRef, useState } from 'react'
+
+const ROUNDS = [
+  { type: 'intro', label: 'Introduction' },
+  { type: 'dsa', label: 'DSA' },
+  { type: 'projects', label: 'My projects and skills' },
+  { type: 'mcq', label: 'Technical MCQs' },
+]
+
+function Minutes({ label, value, onChange, disabled }) {
+  return (
+    <label className="flex shrink-0 items-center gap-2 text-sm text-gray-500">
+      <span className="w-18">
+        <input
+          type="number"
+          min="1"
+          max="120"
+          required
+          aria-label={`${label} time in minutes`}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="field disabled:bg-gray-100 disabled:text-gray-400"
+        />
+      </span>
+      min
+    </label>
+  )
+}
+
+/**
+ * "Start interview" button and its setup popup. Calls onStart with either
+ *   { type: 'hr', duration_min }
+ *   { type: 'technical', rounds: [{ type, duration_min, level? }] }   (level: DSA only)
+ */
+function StartInterview({ onStart }) {
+  const dialogRef = useRef(null)
+  const [type, setType] = useState('hr')
+  const [hrMinutes, setHrMinutes] = useState(20)
+  const [rounds, setRounds] = useState({
+    intro: { enabled: true, minutes: 5 },
+    dsa: { enabled: true, minutes: 30, level: 'medium' },
+    projects: { enabled: true, minutes: 20 },
+    mcq: { enabled: true, minutes: 15 },
+  })
+
+  const selected = ROUNDS.filter((r) => rounds[r.type].enabled)
+  const total = selected.reduce((sum, r) => sum + Number(rounds[r.type].minutes), 0)
+  const noRounds = type === 'technical' && selected.length === 0
+
+  function updateRound(roundType, changes) {
+    setRounds((current) => ({ ...current, [roundType]: { ...current[roundType], ...changes } }))
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    dialogRef.current.close()
+    if (type === 'hr') {
+      onStart({ type, duration_min: Number(hrMinutes) })
+      return
+    }
+    onStart({
+      type,
+      rounds: selected.map((r) => {
+        const { minutes, level } = rounds[r.type]
+        return { type: r.type, duration_min: Number(minutes), ...(level && { level }) }
+      }),
+    })
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => dialogRef.current.showModal()}
+        className="cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+      >
+        Start interview
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="setup-title"
+        className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-6 text-gray-900 backdrop:bg-gray-900/50"
+      >
+        <form onSubmit={handleSubmit}>
+          <h2 id="setup-title" className="text-lg font-semibold">
+            Set up your interview
+          </h2>
+
+          <fieldset className="mt-4 space-y-3">
+            <legend className="sr-only">Interview type</legend>
+
+            <div className="flex min-h-16 items-center justify-between gap-4 rounded-lg border border-gray-200 px-4 py-3 has-[input[type=radio]:checked]:border-blue-600">
+              <label className="flex flex-1 cursor-pointer items-center gap-3 font-medium">
+                <input type="radio" name="type" className="size-4" checked={type === 'hr'} onChange={() => setType('hr')} />
+                HR interview
+              </label>
+              {type === 'hr' && <Minutes label="HR interview" value={hrMinutes} onChange={setHrMinutes} />}
+            </div>
+
+            <div className="rounded-lg border border-gray-200 px-4 py-3 has-[input[type=radio]:checked]:border-blue-600">
+              <div className="flex min-h-10 items-center justify-between gap-4">
+                <label className="flex flex-1 cursor-pointer items-center gap-3 font-medium">
+                  <input
+                    type="radio"
+                    name="type"
+                    className="size-4"
+                    checked={type === 'technical'}
+                    onChange={() => setType('technical')}
+                  />
+                  Technical interview
+                </label>
+                {type === 'technical' && <span className="text-sm text-gray-500">{total} min total</span>}
+              </div>
+
+              {type === 'technical' && (
+                <fieldset className="mt-2 space-y-3 border-t border-gray-200 pt-3">
+                  <legend className="sr-only">Rounds</legend>
+                  {ROUNDS.map((r) => {
+                    const round = rounds[r.type]
+                    return (
+                      <div key={r.type}>
+                        <div className="flex items-center justify-between gap-4">
+                          <label className="flex flex-1 cursor-pointer items-center gap-3 text-sm">
+                            <input
+                              type="checkbox"
+                              className="size-4 shrink-0"
+                              checked={round.enabled}
+                              onChange={(e) => updateRound(r.type, { enabled: e.target.checked })}
+                            />
+                            {r.label}
+                          </label>
+                          <Minutes
+                            label={r.label}
+                            value={round.minutes}
+                            disabled={!round.enabled}
+                            onChange={(minutes) => updateRound(r.type, { minutes })}
+                          />
+                        </div>
+                        {r.type === 'dsa' && round.enabled && (
+                          <div role="radiogroup" aria-label="DSA level" className="mt-2 ml-7 flex flex-wrap gap-4 text-sm text-gray-700">
+                            {['easy', 'medium', 'hard'].map((level) => (
+                              <label key={level} className="flex cursor-pointer items-center gap-2 capitalize">
+                                <input
+                                  type="radio"
+                                  name="dsa-level"
+                                  checked={round.level === level}
+                                  onChange={() => updateRound('dsa', { level })}
+                                />
+                                {level}
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </fieldset>
+              )}
+            </div>
+          </fieldset>
+
+          <div className="mt-6 flex items-center justify-end gap-3">
+            <p role="status" className="mr-auto text-sm text-gray-500">
+              {noRounds && 'Select at least one round.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => dialogRef.current.close()}
+              className="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={noRounds}
+              className="cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+            >
+              Start
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
+export default StartInterview
