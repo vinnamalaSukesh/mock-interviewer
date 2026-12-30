@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Card from '../components/Card.jsx'
 import FocusScores from '../components/FocusScores.jsx'
 import InterviewHistory from '../components/InterviewHistory.jsx'
@@ -22,22 +21,14 @@ function AreaTile({ label, area }) {
   return <StatTile label={label} value={FOCUS_LABELS[area.focus]} note={`${formatScore(area.score)} average`} />
 }
 
-function Dashboard() {
-  const [config, setConfig] = useState(null)
-
+function Dashboard({ onInterviewStarted }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
         <span className="mr-auto text-xs text-gray-500">Sample data</span>
-        {/* TODO: open the interview screen with this config once it exists. */}
-        <StartInterview onStart={setConfig} />
+        <StartInterview onStarted={onInterviewStarted} />
       </div>
-
-      <p role="status" className="rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-900 empty:hidden">
-        {config &&
-          `Your ${config.type === 'hr' ? 'HR' : 'technical'} interview is set up, but the interview screen isn't built yet.`}
-      </p>
 
       <Analysis interviews={mockInterviews} />
     </div>

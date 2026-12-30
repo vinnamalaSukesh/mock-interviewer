@@ -1,15 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getProfile, saveProfile } from '../api.js'
 import Card from '../components/Card.jsx'
 import ListInput from '../components/ListInput.jsx'
-import { loadProfile, saveProfile } from '../utils/profile.js'
 
 const LEVELS = ['Intern', 'Junior', 'Mid-level', 'Senior', 'Lead']
-
-const STATUS_TEXT = {
-  unsaved: 'Unsaved changes',
-  saved: 'Saved',
-  error: "Couldn't save. Check that your browser allows site storage.",
-}
 
 function Field({ id, label, hint, children }) {
   return (
@@ -23,13 +17,31 @@ function Field({ id, label, hint, children }) {
   )
 }
 
+/** Loads the profile first, so the form can never save blanks over it. */
 function Profile() {
-  const [profile, setProfile] = useState(loadProfile)
-  const [status, setStatus] = useState('') // '' or a key of STATUS_TEXT
+  const [profile, setProfile] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    getProfile().then(setProfile, (e) => setError(e.message))
+  }, [])
+
+  if (profile) return <ProfileForm initialProfile={profile} />
+  return (
+    <p role="status" className="py-20 text-center text-gray-500">
+      {error ? `Couldn't load your profile. ${error}` : 'Loading your profile…'}
+    </p>
+  )
+}
+
+function ProfileForm({ initialProfile }) {
+  const [profile, setProfile] = useState(initialProfile)
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState('')
 
   function update(name, value) {
     setProfile((current) => ({ ...current, [name]: value }))
-    setStatus('unsaved')
+    setStatus('Unsaved changes')
   }
 
   // Props shared by the plain text and select inputs.
@@ -47,9 +59,19 @@ function Profile() {
     onChange: (items) => update(name, items),
   })
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    setStatus(saveProfile(profile) ? 'saved' : 'error')
+    setSaving(true)
+    setStatus('Saving…')
+    try {
+      await saveProfile(profile)
+      // Leave "Unsaved changes" alone if something was edited while saving.
+      setStatus((current) => (current === 'Saving…' ? 'Saved' : current))
+    } catch (err) {
+      setStatus(`Couldn't save. ${err.message}`)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -58,11 +80,12 @@ function Profile() {
       <div className="sticky top-0 z-10 -mx-4 flex items-center gap-4 bg-gray-50 px-4 py-3">
         <h1 className="text-2xl font-semibold text-gray-900">Profile</h1>
         <p role="status" className="ml-auto text-right text-sm text-gray-500">
-          {STATUS_TEXT[status]}
+          {status}
         </p>
         <button
           type="submit"
-          className="shrink-0 cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          disabled={saving}
+          className="shrink-0 cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:cursor-default disabled:bg-gray-400"
         >
           Save
         </button>
@@ -97,8 +120,8 @@ function Profile() {
               ))}
             </select>
           </Field>
-          <Field id="targetPackage" label="Target package">
-            <input {...bind('targetPackage')} placeholder="₹18–25 LPA" />
+          <Field id="targetCTC" label="Target package">
+            <input {...bind('targetCTC')} placeholder="₹18–25 LPA" />
           </Field>
           <Field id="targetDate" label="Interviewing by">
             <input {...bind('targetDate')} placeholder="March 2027" />

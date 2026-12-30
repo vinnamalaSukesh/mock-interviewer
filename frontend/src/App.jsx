@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Dashboard from './pages/Dashboard.jsx'
+import Interview from './pages/Interview.jsx'
 import Profile from './pages/Profile.jsx'
 
 const NAV = [
@@ -15,7 +16,17 @@ function subscribeToHash(callback) {
 function App() {
   // The page lives in the URL hash, so refresh and the back button work.
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash)
-  const current = hash === '#/profile' ? '#/profile' : '#/'
+  const [interview, setInterview] = useState(null) // { config, message }
+
+  let current = '#/'
+  if (hash === '#/profile') current = hash
+  // A refresh clears the interview, so this falls back to the dashboard.
+  if (hash === '#/interview' && interview) current = hash
+
+  function openInterview(started) {
+    setInterview(started)
+    window.location.hash = '#/interview'
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -36,7 +47,11 @@ function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{current === '#/profile' ? <Profile /> : <Dashboard />}</main>
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        {current === '#/' && <Dashboard onInterviewStarted={openInterview} />}
+        {current === '#/profile' && <Profile />}
+        {current === '#/interview' && <Interview interview={interview} />}
+      </main>
     </div>
   )
 }
